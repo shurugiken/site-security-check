@@ -1,0 +1,11 @@
+example.com: 10 pass, 0 warn, 0 fail
+PASS website: The HTTPS homepage is reachable and plain HTTP on the domain and its www host redirects to HTTPS.
+PASS certificate: The certificate covers this domain and expires in 4768 days.
+PASS security_headers: All requested homepage security headers are present with basic protective values.
+PASS security_txt: The security.txt file is present and its Expires date has not passed.
+PASS mixed_content: No plain HTTP resources or form actions were found in the static homepage HTML.
+PASS homepage_links: 0 sampled same-site links had no 404 or server errors.
+PASS mx: Mail receiving servers and their priorities are published.
+PASS spf: Exactly 1 SPF policy was found and its evaluated DNS lookup-term count is within 10.
+PASS dmarc: DMARC requests enforcement for all messages and includes a report address.
+PASS dkim: A public DKIM key was found under a common selector; message signatures were not tested.
