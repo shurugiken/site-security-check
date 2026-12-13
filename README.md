@@ -1,5 +1,7 @@
 # Site security check
 
+## What it does
+
 Check a domain's website posture and public mail DNS records with Node 22 and no package dependencies. Each of ten checks returns pass, warn or fail with evidence and a short explanation.
 
 This gives a support technician a repeatable starting point for a website or email-security ticket. It records what was measured so an unavailable answer is visible as a warning.
@@ -62,6 +64,15 @@ node --test test/*.test.mjs
 
 Tests call the public command handler with local transports and parse the serialized JSON. Invalid-input tests invoke the CLI process. Tests record request methods and paths, including refused redirects.
 
-## Limits
+## Current limitations
 
-This is a configuration snapshot, not a vulnerability assessment. It does not run page JavaScript or inspect every asset. Header values get basic checks, not a complete CSP analysis. SPF checks do not evaluate a sender identity or expand macros. A discovered DKIM record does not prove that outgoing mail is signed. Unknown selectors and network failures warn. Security evidence can contain text published by the target; treat reports as data and review before sharing.
+- This is a configuration snapshot. It reads the homepage's static HTML and up to 30 same-site links. It does not run JavaScript or look for vulnerabilities.
+- Headers get basic checks. The full Content Security Policy is not analyzed.
+- SPF checks count DNS lookups. They do not test a specific sender or expand macros.
+- The DKIM check tries nine common selector names and warns when none match. A published key does not prove that mail is being signed.
+- Reports can quote text from the site being checked. Read one before you share it.
+
+## What's next
+
+- Add a `--selector` option for domains that use another DKIM selector.
+- Say in the text report how many links were left out when a homepage has more than 30.
