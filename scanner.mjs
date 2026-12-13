@@ -6,7 +6,8 @@ import { createNetwork, normalizeDomain, VERSION } from './network.mjs';
 const ids = ['website', 'certificate', 'security_headers', 'security_txt', 'mixed_content', 'homepage_links', 'mx', 'spf', 'dmarc', 'dkim'];
 const selectors = ['selector1', 'selector2', 'google', 'default', 'k1', 's1', 's2', 'mail', 'dkim'];
 const result = (status, evidence, explanation) => ({ status, evidence, explanation, measuredAt: new Date().toISOString() });
-const unavailable = e => result('warn', { reason: e.message, code: e.code ?? null, chain: e.chain ?? [], response: e.response ? { url: e.response.url, statusCode: e.response.statusCode, headers: e.response.headers } : null }, 'This check could not finish: ' + e.message + '.');
+const failedResponse = response => response ? { url: response.url, statusCode: response.statusCode } : null;
+const unavailable = e => result('warn', { reason: e.message, code: e.code ?? null, chain: e.chain ?? [], response: failedResponse(e.response) }, 'This check could not finish: ' + e.message + '.');
 const txt = async (net, host) => (await net.query('resolveTxt', host)).map(parts => parts.join(''));
 const spfRecords = records => records.filter(r => /^v=spf1(?:\s|$)/i.test(r));
 const tags = record => {
@@ -160,7 +161,7 @@ export async function scan(input, options = {}) {
       try { home = await net.follow(`https://${domain}/`); } catch (e) { homeError = e; }
       const probes = options.allowHttp ? await Promise.all([domain, `www.${domain}`].map(async host => {
         try { const response = await net.follow(`http://${host}/`); return { response, evidence: { url: response.url, statusCode: response.statusCode, chain: response.chain } }; }
-        catch (error) { return { error, evidence: { reason: error.message, code: error.code ?? null, chain: error.chain ?? [], response: error.response ? { url: error.response.url, statusCode: error.response.statusCode, headers: error.response.headers } : null } }; }
+        catch (error) { return { error, evidence: { reason: error.message, code: error.code ?? null, chain: error.chain ?? [], response: failedResponse(error.response) } }; }
       })) : [];
       const evidence = { https: home ? { url: home.url, statusCode: home.statusCode, chain: home.chain } : { error: homeError.message, code: homeError.code ?? null, chain: homeError.chain ?? [] },
         http: probes[0]?.evidence ?? { reason: 'Plain HTTP was disabled by the caller', chain: [] },
